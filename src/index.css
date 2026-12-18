@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+/* Custom Theme */
+@theme {
+  --color-cream: #FFF8E7;
+  --color-forest: #234B36;
+  --color-christmas-red: #C62828;
+  --color-christmas-green: #165B33;
+  --color-gold: #D4AF37;
+
+  --font-heading: Georgia, serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-cream text-forest font-heading antialiased;
+
+  background-image:
+    radial-gradient(circle at 20% 10%,
+      rgba(198, 161, 91, 0.08),
+      transparent 40%),
+    radial-gradient(circle at 80% 30%,
+      rgba(168, 50, 50, 0.06),
+      transparent 45%);
+
+  min-height: 100vh;
+}
+
+/* Reusable paper texture for letter preview */
+.paper {
+  background-color: #fffdf7;
+
+  background-image:
+    linear-gradient(rgba(198, 161, 91, 0.12) 1px,
+      transparent 1px),
+    linear-gradient(90deg,
+      rgba(198, 161, 91, 0.12) 1px,
+      transparent 1px);
+
+  background-size: 24px 24px;
+
+  box-shadow:
+    0 10px 30px -12px rgba(35, 75, 54, 0.25),
+    inset 0 0 0 1px rgba(198, 161, 91, 0.25);
+}
