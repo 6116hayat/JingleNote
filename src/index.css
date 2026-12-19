@@ -1,14 +1,33 @@
 @import "tailwindcss";
 
-/* Custom Theme */
+/* Tailwind v4 Theme */
 @theme {
-  --color-cream: #FFF8E7;
-  --color-forest: #234B36;
-  --color-christmas-red: #C62828;
-  --color-christmas-green: #165B33;
-  --color-gold: #D4AF37;
+  --color-cream: #f8f0df;
+  --color-forest: #234b36;
+  --color-christmas-red: #a83232;
+  --color-gold: #c6a15b;
 
-  --font-heading: Georgia, serif;
+  --font-heading: "Playfair Display", serif;
+
+  /* Custom animation utilities */
+  --animate-snow: snow 10s linear infinite;
+  --animate-twinkle: twinkle 2.4s ease-in-out infinite;
+}
+
+/* Default Theme: Christmas */
+:root {
+  --bg: #f8f0df;
+  --primary: #a83232;
+  --secondary: #234b36;
+  --accent: #c6a15b;
+}
+
+/* New Year Theme */
+[data-theme="newyear"] {
+  --bg: #10182d;
+  --primary: #d4af37;
+  --secondary: #f8f0df;
+  --accent: #d4af37;
 }
 
 html {
@@ -16,7 +35,17 @@ html {
 }
 
 body {
-  @apply bg-cream text-forest font-heading antialiased;
+  background-color: var(--bg);
+  color: var(--secondary);
+  font-family: var(--font-heading);
+
+  @apply antialiased;
+
+  min-height: 100vh;
+
+  transition:
+    background-color 0.4s ease,
+    color 0.4s ease;
 
   background-image:
     radial-gradient(circle at 20% 10%,
@@ -25,11 +54,9 @@ body {
     radial-gradient(circle at 80% 30%,
       rgba(168, 50, 50, 0.06),
       transparent 45%);
-
-  min-height: 100vh;
 }
 
-/* Reusable paper texture for letter preview */
+/* Reusable Paper Texture */
 .paper {
   background-color: #fffdf7;
 
@@ -45,4 +72,43 @@ body {
   box-shadow:
     0 10px 30px -12px rgba(35, 75, 54, 0.25),
     inset 0 0 0 1px rgba(198, 161, 91, 0.25);
+}
+
+/* Snow Animation */
+@keyframes snow {
+  0% {
+    transform: translateY(0) translateX(0);
+  }
+
+  50% {
+    transform: translateY(50vh) translateX(20px);
+  }
+
+  100% {
+    transform: translateY(110vh) translateX(-10px);
+  }
+}
+
+/* Twinkle Animation */
+@keyframes twinkle {
+
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: scale(0.9);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+
+/* Animation Utilities */
+.animate-snow {
+  animation: var(--animate-snow);
+}
+
+.animate-twinkle {
+  animation: var(--animate-twinkle);
 }
