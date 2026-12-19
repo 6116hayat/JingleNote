@@ -14,15 +14,14 @@ function fromBase64Url(b64url) {
     return new TextDecoder().decode(bytes);
 }
 
-export function encodeGreeting({ sender, receiver, message }) {
-    const payload = JSON.stringify({ s: sender, r: receiver, m: message });
+export function encodeGreeting({ sender, receiver, message, theme = 'christmas' }) {
+    const payload = JSON.stringify({ s: sender, r: receiver, m: message, t: theme });
     return toBase64Url(payload);
 }
 
 export function decodeGreeting(encoded) {
     try {
-        const json = fromBase64Url(encoded);
-        const data = JSON.parse(json);
+        const data = JSON.parse(fromBase64Url(encoded));
         if (
             typeof data.s !== 'string' ||
             typeof data.r !== 'string' ||
@@ -34,7 +33,8 @@ export function decodeGreeting(encoded) {
         const receiver = data.r.trim();
         const message = data.m.trim();
         if (!sender || !receiver || !message) return null;
-        return { sender, receiver, message };
+        const theme = data.t === 'newyear' ? 'newyear' : 'christmas';
+        return { sender, receiver, message, theme };
     } catch {
         return null;
     }
