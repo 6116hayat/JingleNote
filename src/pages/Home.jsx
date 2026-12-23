@@ -3,7 +3,7 @@ import Navbar from "../components/NavBar.jsx";
 import Hero from "../components/Hero.jsx";
 import LetterEditor from "../components/LetterEditor.jsx";
 import Footer from "../components/Footer.jsx";
-import FestiveBackdrop from "../components/FestiveBackdrop.jsx";
+import FestiveBackdrop from "../components/FestiveBackDrop.jsx";
 import { useSound } from "../lib/useSound.js";
 
 export default function Home() {

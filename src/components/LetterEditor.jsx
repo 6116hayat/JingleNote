@@ -6,7 +6,7 @@ import SharePanel from "./SharePanel.jsx";
 import ReadAloudButton from "./ReadAloudButton.jsx";
 import SoundControls from "./SoundControls.jsx";
 import { buildShareUrl } from "../lib/encoding.js";
-import { celebrate } from "./FestiveBackdrop.jsx";
+import { celebrate } from "./FestiveBackDrop.jsx";
 
 export default function LetterEditor({ theme = "christmas", sound }) {
   const messageLimit = 500;
