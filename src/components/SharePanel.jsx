@@ -34,14 +34,14 @@ export default function SharePanel({ url }) {
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
-      className="mt-6 w-full max-w-md mx-auto"
+      className="mt-6 w-full max-w-sm mx-auto"
     >
-      <div className="bg-cream/70 border border-gold/30 rounded-xl p-3 flex items-center gap-2">
+      <div className="bg-cream/70 border border-gold/30 rounded-xl p-2 flex items-center gap-2">
         <input
           readOnly
           value={url}
           onFocus={(e) => e.target.select()}
-          className="flex-1 bg-transparent text-sm text-forest/80 outline-none truncate"
+          className="min-w-0 max-w-[210px] flex-1 bg-transparent text-xs text-forest/80 outline-none truncate"
         />
         <button
           onClick={copy}

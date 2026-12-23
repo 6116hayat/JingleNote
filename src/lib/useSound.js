@@ -1,52 +1,52 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-// Tiny synthesized bell + gentle looping pad as data URLs (no binary assets).
-// Replace with real files in src/assets/ when available.
-const BELL_SRC =
-    'data:audio/wav;base64,UklGRl9vT19XQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQ==' /* silent stub: swap for a real bell */;
+const MUSIC_SOURCES = {
+    christmas: '/christ1.mp3',
+    newyear: '/year1.mp3',
+};
 
-const MUSIC_SRC = ''; // set to an audio URL to enable background music
-
-export function useSound() {
+export function useSound(theme = 'christmas') {
     const musicRef = useRef(null);
+    const bellRef = useRef(null);
     const [musicOn, setMusicOn] = useState(false);
 
     useEffect(() => {
-        if (!MUSIC_SRC) return;
-        const audio = new Audio(MUSIC_SRC);
+        const audio = new Audio(MUSIC_SOURCES[theme] || MUSIC_SOURCES.christmas);
         audio.loop = true;
         audio.volume = 0.25;
         musicRef.current = audio;
+        audio.play().then(() => setMusicOn(true)).catch(() => setMusicOn(false));
         return () => {
             audio.pause();
             musicRef.current = null;
         };
+    }, [theme]);
+
+    const startMusic = useCallback(() => {
+        const audio = musicRef.current;
+        if (!audio) return Promise.resolve();
+        return audio.play().then(() => setMusicOn(true)).catch(() => setMusicOn(false));
     }, []);
 
     const toggleMusic = useCallback(() => {
         const audio = musicRef.current;
-        if (!audio) {
-            // No asset configured — still flip the toggle so the UI is honest.
-            setMusicOn((v) => !v);
-            return;
-        }
+        if (!audio) return;
         if (musicOn) {
             audio.pause();
+            setMusicOn(false);
         } else {
-            audio.play().catch(() => { });
+            void startMusic();
         }
-        setMusicOn((v) => !v);
-    }, [musicOn]);
+    }, [musicOn, startMusic]);
 
     const playBell = useCallback(() => {
-        try {
-            const a = new Audio(BELL_SRC);
-            a.volume = 0.6;
-            a.play().catch(() => { });
-        } catch {
-            /* noop */
+        if (!bellRef.current) {
+            bellRef.current = new Audio('/bell ring.mp3');
+            bellRef.current.volume = 0.6;
         }
+        bellRef.current.currentTime = 0;
+        bellRef.current.play().catch(() => { });
     }, []);
 
-    return { musicOn, toggleMusic, playBell, hasMusic: Boolean(MUSIC_SRC) };
+    return { musicOn, toggleMusic, startMusic, playBell, hasMusic: true };
 }

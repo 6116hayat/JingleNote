@@ -156,7 +156,7 @@ import { useSound } from "../lib/useSound.js";
 export default function OpenLetter({ encoded }) {
   const greeting = useMemo(() => decodeGreeting(encoded), [encoded]);
   const [opened, setOpened] = useState(false);
-  const { playBell } = useSound();
+  const sound = useSound(greeting?.theme || "christmas");
 
   useEffect(() => {
     if (!greeting) return;
@@ -198,7 +198,8 @@ export default function OpenLetter({ encoded }) {
   const t = getTheme(theme);
 
   const handleOpen = () => {
-    playBell();
+    void sound.startMusic();
+    sound.playBell();
     setOpened(true);
     setTimeout(() => celebrate(theme), 350);
   };
@@ -206,10 +207,10 @@ export default function OpenLetter({ encoded }) {
   return (
     <>
       <FestiveBackdrop theme={theme} />
-      <div className="min-h-screen grid place-items-center px-4 py-10">
+      <div className={`open-letter-page min-h-screen grid place-items-center px-4 py-10 ${theme === "christmas" ? "christmas-opening" : ""}`}>
         <div className="w-full max-w-xl">
           <div className="flex justify-center mb-6">
-            <SoundControls />
+            <SoundControls sound={sound} />
           </div>
 
           <AnimatePresence mode="wait">

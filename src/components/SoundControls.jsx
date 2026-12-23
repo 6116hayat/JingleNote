@@ -1,8 +1,7 @@
 import { Music, VolumeX, Bell } from "lucide-react";
-import { useSound } from "../lib/useSound.js";
 
-export default function SoundControls() {
-  const { musicOn, toggleMusic, playBell, hasMusic } = useSound();
+export default function SoundControls({ sound }) {
+  const { musicOn, toggleMusic, playBell, hasMusic } = sound;
 
   return (
     <div className="flex items-center gap-2">

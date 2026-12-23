@@ -208,10 +208,9 @@
 //   );
 // }
 
-import { useMemo, useState } from "react";
+import { useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Send, RotateCcw } from "lucide-react";
-import Quill from "./Quill.jsx";
 import LetterFolding from "./LetterFolding.jsx";
 import SharePanel from "./SharePanel.jsx";
 import ReadAloudButton from "./ReadAloudButton.jsx";
@@ -219,7 +218,8 @@ import SoundControls from "./SoundControls.jsx";
 import { buildShareUrl } from "../lib/encoding.js";
 import { celebrate } from "./FestiveBackdrop.jsx";
 
-export default function LetterEditor({ theme = "christmas" }) {
+export default function LetterEditor({ theme = "christmas", sound }) {
+  const messageLimit = 500;
   const [sender, setSender] = useState("");
   const [receiver, setReceiver] = useState("");
   const [message, setMessage] = useState("");
@@ -229,15 +229,17 @@ export default function LetterEditor({ theme = "christmas" }) {
 
   const canSend = sender.trim() && receiver.trim() && message.trim();
 
-  const typingTimer = useMemo(() => ({ id: null }), []);
-  const handleMessageChange = (e) => {
-    setMessage(e.target.value);
-    setIsTyping(true);
-    clearTimeout(typingTimer.id);
-    typingTimer.id = setTimeout(() => setIsTyping(false), 600);
+  const typingTimer = useRef(null);
+  const playTypingBell = () => {
+    if (theme === "christmas") sound?.playBell();
   };
-
-  const progress = Math.min(message.length / 400, 1);
+  const handleMessageChange = (e) => {
+    setMessage(e.target.value.slice(0, messageLimit));
+    playTypingBell();
+    setIsTyping(true);
+    clearTimeout(typingTimer.current);
+    typingTimer.current = setTimeout(() => setIsTyping(false), 600);
+  };
 
   const handleSend = () => {
     if (!canSend) return;
@@ -260,8 +262,8 @@ export default function LetterEditor({ theme = "christmas" }) {
   };
 
   return (
-    <section id="editor" className="max-w-6xl mx-auto px-5 py-16">
-      <div className="text-center mb-10">
+    <section id="editor" className="season-editor">
+      <div className="editor-title">
         <h2 className="font-heading font-black text-3xl sm:text-4xl text-forest">
           Write your letter
         </h2>
@@ -278,10 +280,10 @@ export default function LetterEditor({ theme = "christmas" }) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.35 }}
-            className="grid lg:grid-cols-2 gap-8 items-start"
+            className="editor-layout"
           >
             {/* Form */}
-            <div className="bg-white/70 backdrop-blur rounded-2xl p-6 border border-gold/25 shadow-sm">
+            <div className="editor-form">
               <div className="grid sm:grid-cols-2 gap-4">
                 <label className="block">
                   <span className="text-sm font-semibold text-forest/80">
@@ -290,7 +292,7 @@ export default function LetterEditor({ theme = "christmas" }) {
                   <input
                     type="text"
                     value={sender}
-                    onChange={(e) => setSender(e.target.value)}
+                    onChange={(e) => { setSender(e.target.value); playTypingBell(); }}
                     placeholder="Your name"
                     className="mt-1 w-full rounded-xl border border-gold/30 bg-cream/50 px-4 py-2.5 outline-none focus:ring-2 focus:ring-christmas/40"
                   />
@@ -302,7 +304,7 @@ export default function LetterEditor({ theme = "christmas" }) {
                   <input
                     type="text"
                     value={receiver}
-                    onChange={(e) => setReceiver(e.target.value)}
+                    onChange={(e) => { setReceiver(e.target.value); playTypingBell(); }}
                     placeholder="Their name"
                     className="mt-1 w-full rounded-xl border border-gold/30 bg-cream/50 px-4 py-2.5 outline-none focus:ring-2 focus:ring-christmas/40"
                   />
@@ -316,10 +318,14 @@ export default function LetterEditor({ theme = "christmas" }) {
                 <textarea
                   value={message}
                   onChange={handleMessageChange}
+                  maxLength={messageLimit}
                   rows={7}
                   placeholder="Dear friend, wishing you a season full of warmth, laughter and lovely little surprises…"
                   className="mt-1 w-full rounded-xl border border-gold/30 bg-cream/50 px-4 py-3 outline-none focus:ring-2 focus:ring-christmas/40 resize-none"
                 />
+                <span className="message-counter" aria-live="polite">
+                  {message.length} / {messageLimit} characters
+                </span>
               </label>
 
               <button
@@ -333,13 +339,21 @@ export default function LetterEditor({ theme = "christmas" }) {
 
               {/* Mobile sound controls */}
               <div className="md:hidden mt-4 flex justify-center">
-                <SoundControls />
+                <SoundControls sound={sound} />
               </div>
             </div>
 
-            {/* Live preview with quill */}
+            {/* Live preview with seasonal artwork */}
             <div className="relative">
-              <motion.div className="paper rounded-2xl p-7 min-h-[340px] relative overflow-hidden">
+              <motion.div className="editor-preview relative overflow-hidden">
+                <motion.img
+                  className="preview-bells"
+                  src={theme === "newyear" ? "/rocket.png" : "/bells.png"}
+                  alt=""
+                  aria-hidden="true"
+                  animate={{ rotate: isTyping ? [0, -9, 9, 0] : [0, 4, 0] }}
+                  transition={{ duration: isTyping ? 0.8 : 2.4, repeat: Infinity, ease: "easeInOut" }}
+                />
                 <p className="font-hand text-3xl text-forest mb-4">
                   Dear {receiver.trim() || "friend"},
                 </p>
@@ -357,9 +371,6 @@ export default function LetterEditor({ theme = "christmas" }) {
                 </span>
               </motion.div>
 
-              <div className="absolute top-10 right-0 h-[260px] w-0">
-                <Quill isTyping={isTyping} progress={progress} />
-              </div>
             </div>
           </motion.div>
         )}
@@ -388,7 +399,7 @@ export default function LetterEditor({ theme = "christmas" }) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.4 }}
-            className="text-center bg-white/70 backdrop-blur rounded-2xl p-10 border border-gold/25 max-w-xl mx-auto"
+            className="editor-success text-center"
           >
             <motion.div
               initial={{ scale: 0 }}
