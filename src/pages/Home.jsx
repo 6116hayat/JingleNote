@@ -6,7 +6,7 @@ import Footer from "../components/Footer.jsx";
 import FestiveBackdrop from "../components/FestiveBackDrop.jsx";
 import { useSound } from "../lib/useSound.js";
 
-export default function Home() {
+export default function Home({ visitCounter }) {
   const [theme, setTheme] = useState(() => {
     const savedTheme = window.localStorage.getItem("jingle-note-theme");
     return savedTheme === "newyear" ? "newyear" : "christmas";
@@ -23,7 +23,7 @@ export default function Home() {
       <FestiveBackdrop theme={theme} />
       <Navbar theme={theme} onThemeChange={handleThemeChange} sound={sound} />
       <main>
-        <Hero theme={theme} />
+        <Hero theme={theme} visitCounter={visitCounter} />
         <section id="how" className="how-section">
           <div className="how-grid">
             {[
