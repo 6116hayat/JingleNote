@@ -792,6 +792,22 @@ body {
   transform: translateX(4px);
 }
 
+.hero-social-proof {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 10px 0 0;
+  color: var(--holiday-accent);
+  font-family: "Caveat", cursive;
+  font-size: 18px;
+  line-height: 1.25;
+  opacity: .9;
+}
+
+.hero-social-proof-mobile {
+  display: none;
+}
+
 .hero-section:has(.christmas-word) .hero-inner {
   grid-template-columns: minmax(240px, 1fr) minmax(450px, 1.5fr) minmax(240px, 1fr);
 }
@@ -1034,6 +1050,16 @@ body {
 
   .hero-aside {
     display: none;
+  }
+
+  .hero-social-proof-desktop {
+    display: none;
+  }
+
+  .hero-social-proof-mobile {
+    display: flex;
+    justify-content: center;
+    text-align: center;
   }
 }
 

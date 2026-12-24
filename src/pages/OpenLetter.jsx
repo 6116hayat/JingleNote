@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { MailOpen, AlertCircle } from "lucide-react";
 import { decodeGreeting } from "../lib/encoding.js";
 import { getTheme } from "../lib/theme.js";
-import FestiveBackdrop, { celebrate } from "../components/FestiveBackdrop.jsx";
+import FestiveBackdrop, { celebrate } from "../components/FestiveBackDrop.jsx";
 import ReadAloudButton from "../components/ReadAloudButton.jsx";
 import SoundControls from "../components/SoundControls.jsx";
 import { useSound } from "../lib/useSound.js";
